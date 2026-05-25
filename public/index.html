@@ -7,5 +7,28 @@
 </head>
 <body>
     <h1>Messaging App</h1>
+    <div id="usersListDiv">
+        <ul id="usersList"></ul>
+    </div>
 </body>
+
+<script>
+    async function loadUsers() {
+        const res = await fetch("/api/users");
+        const users = await res.json();
+        users.map((user) => {
+                const usersLi = document.createElement("li");                    
+                const usersA = document.createElement("a");
+                const usersList = document.getElementById("usersList");
+                usersA.textContent = user.name;
+                usersA.href = "/@" + user.username.toLowerCase().replace(/\s/g, "-");
+                usersLi.appendChild(usersA)
+                usersList.appendChild(usersLi);
+    })
+    }
+    async function main() {
+        loadUsers();
+    }
+    main();
+</script>
 </html>
