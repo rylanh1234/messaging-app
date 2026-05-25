@@ -1,0 +1,35 @@
+{
+  "name": "messaging-app",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/rylanh1234/messaging-app#readme",
+  "bugs": {
+    "url": "https://github.com/rylanh1234/messaging-app/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rylanh1234/messaging-app.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "prisma": "^7.8.0"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "pg": "^8.21.0"
+  }
+}
