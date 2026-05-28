@@ -3,5 +3,6 @@ const APIController = require("../controllers/APIController");
 const APIRouter = Router();
 
 APIRouter.get("/users", APIController.usersGet);
+APIRouter.post("/new", APIController.newConversation);
 
 module.exports = APIRouter;

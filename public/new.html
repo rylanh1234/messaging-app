@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging App</title>
+</head>
+<body>
+     <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+     <form id ="newConvoForm">
+        <div class="inputContainer">
+            <div class="formGroup">
+                <label for="targetUsername">Username</label>
+                <input type="text" id="targetUsername" name="targetUsername" required>
+                <div id="usernameError"></div>
+            </div>
+            <div class="formGroup">
+                <label for="convoContent">Message</label>
+                <input type="text" id="convoContent" name="convoContent" required>
+            </div>
+        </div>
+        <button type="submit">Send</button>
+    </form>
+
+    <script>
+        async function loadNewConvo() {
+            const newConvoForm = document.getElementById("newConvoForm");
+            newConvoForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(newConvoForm));
+                Object.assign(data, { authorId: 1 });
+                const res = await fetch("/api/new", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const conversation = await res.json();
+                if (!conversation) {
+                    const usernameError = document.getElementById("usernameError");
+                    usernameError.replaceChildren();
+                    usernameError.textContent = "Username does not exist";
+                }
+                else {
+                    // window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
+                }
+            })
+        }
+
+        async function main() {
+            loadNewConvo();
+        }
+        main();
+    </script>
+</body>
+</html>

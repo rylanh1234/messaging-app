@@ -10,6 +10,11 @@
     <div id="usersListDiv">
         <ul id="usersList"></ul>
     </div>
+    <a href="/new" style="text-decoration: none;">
+        <div style="border: 2px solid black; width: 7.5vw; text-align: center;">
+            <p>New Conversation</p>
+        </div>
+    </a>
 </body>
 
 <script>
@@ -24,7 +29,7 @@
                 usersA.href = "/@" + user.username.toLowerCase().replace(/\s/g, "-");
                 usersLi.appendChild(usersA)
                 usersList.appendChild(usersLi);
-    })
+        })
     }
     async function main() {
         loadUsers();
