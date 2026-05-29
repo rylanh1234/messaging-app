@@ -34,14 +34,23 @@
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(data)
                 });
-                const conversation = await res.json();
-                if (!conversation) {
+                const conversationData = await res.json();
+                const { existed, conversation } = conversationData;
+                if (!conversationData) {
                     const usernameError = document.getElementById("usernameError");
                     usernameError.replaceChildren();
                     usernameError.textContent = "Username does not exist";
                 }
-                else {
-                    // window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
+                else if (!existed) {
+                    window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
+                }
+                else if (existed) {
+                    if (conversation.participant.id === 1) {
+                        window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
+                    }
+                    else {
+                        window.location.href = "/@" + conversation.participant.username.toLowerCase().replace(/\s/g, "-");
+                    }
                 }
             })
         }

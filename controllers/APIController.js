@@ -16,23 +16,48 @@ exports.newConversation = async (req, res) => {
     if (!username) {
         return res.json(username);
     }
-    const conversation = await prisma.conversation.create({
-        data: {
-            participant: {
-                connect: { id: 1 }
-            },
-            partner: {
-                connect: { id: username.id }
-            },
-            messages: {
-                create: [{
-                    author: {
-                        connect: { id: 1 }
-                    },
-                    content: req.body.convoContent
-                }]
-            }
+    // check if conversation already exists
+    const existingConvo = await prisma.conversation.findFirst({
+        where: {
+            OR: [
+                {
+                    participantId: 1,
+                    partnerId: username.id
+                },
+                {
+                    participantId: username.id,
+                    partnerId: 1
+                }
+            ]
+        },
+        include: {
+            participant: true,
+            partner: true
         }
     })
-    res.json(conversation);
+    if (!existingConvo) {
+        const conversation = await prisma.conversation.create({
+            data: {
+                participant: {
+                    connect: { id: 1 }
+                },
+                partner: {
+                    connect: { id: username.id }
+                },
+                messages: {
+                    create: [{
+                        author: {
+                            connect: { id: 1 }
+                        },
+                        content: req.body.convoContent
+                    }]
+                }
+            },
+            include: {
+                partner: true
+            }
+        })
+        return res.json({ existed: false, conversation });
+    }
+    res.json({ existed: true, conversation: existingConvo });
 }
