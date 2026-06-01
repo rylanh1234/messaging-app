@@ -8,5 +8,7 @@ pageRouter.get("/", (req, res) => {
 pageRouter.get("/new", (req, res) => {
     res.sendFile(path.join(__dirname, "../public/new.html"));
 })
-
+pageRouter.get("/@:username", (req, res) => {
+    res.sendFile(path.join(__dirname, "../public/conversation.html"));
+})
 module.exports = pageRouter;

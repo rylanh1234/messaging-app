@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging App</title>
+</head>
+<body>
+    <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+    <div id="conversationDiv" style="display: grid; grid-template-columns: 1fr 1fr;"></div>
+    <script>
+        async function loadConversation() {
+            const username = window.location.pathname.split("/@")[1];
+            const res = await fetch(`/api/${username}`);
+            const conversation = await res.json();
+            conversation.messages.map((message) => {
+                const messageDiv = document.createElement("div");
+                messageDiv.textContent = message.content;
+                const conversationDiv = document.getElementById("conversationDiv");
+                conversationDiv.appendChild(messageDiv);
+                if (message.authorId === 1) {
+                    messageDiv.style.gridColumn = "2 / 3";
+                }
+                else {
+                    messageDiv.style.gridColumn = "1 / 2";
+                }
+            })
+        }
+
+        async function main() {
+            loadConversation();
+        }
+        main();
+    </script>
+</body>
+</html>

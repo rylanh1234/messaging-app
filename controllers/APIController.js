@@ -61,3 +61,31 @@ exports.newConversation = async (req, res) => {
     }
     res.json({ existed: true, conversation: existingConvo });
 }
+
+exports.conversationGet = async (req, res) => {
+    const prisma = require("../app");
+    const { username } = req.params;
+    const usernameUser = await prisma.user.findUnique({
+        where: { username: username }
+    })
+    const conversation = await prisma.conversation.findFirst({
+        where: {
+            OR: [
+                {
+                    participantId: 1,
+                    partnerId: usernameUser.id
+                },
+                {
+                    participantId: usernameUser.id,
+                    partnerId: 1
+                }
+            ]
+        },
+        include: {
+            participant: true,
+            partner: true,
+            messages: true
+        }
+    })
+    res.json(conversation);
+}
