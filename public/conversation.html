@@ -8,27 +8,74 @@
 <body>
     <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
     <div id="conversationDiv" style="display: grid; grid-template-columns: 1fr 1fr;"></div>
+    <form id ="createMessageForm" style="display: none;">
+        <div class="inputContainer">
+            <div class="formGroup">
+                <input id="messageInput" type="text" id="messageText" name="messageText" required>
+            </div>
+        </div>
+        <button type="submit">Send</button>
+    </form>
+
     <script>
         async function loadConversation() {
             const username = window.location.pathname.split("/@")[1];
             const res = await fetch(`/api/${username}`);
             const conversation = await res.json();
-            conversation.messages.map((message) => {
-                const messageDiv = document.createElement("div");
-                messageDiv.textContent = message.content;
-                const conversationDiv = document.getElementById("conversationDiv");
-                conversationDiv.appendChild(messageDiv);
-                if (message.authorId === 1) {
-                    messageDiv.style.gridColumn = "2 / 3";
-                }
-                else {
-                    messageDiv.style.gridColumn = "1 / 2";
-                }
+            const conversationDiv = document.getElementById("conversationDiv");
+            if (!conversation) {
+                conversationDiv.textContent = "This conversation does not exist yet. Start it!";
+            }
+            else {
+                conversation.messages.map((message) => {
+                    const messageDiv = document.createElement("div");
+                    messageDiv.textContent = message.content;
+                    conversationDiv.appendChild(messageDiv);
+                    if (message.authorId === 1) {
+                        messageDiv.style.gridColumn = "2 / 3";
+                    }
+                    else {
+                        messageDiv.style.gridColumn = "1 / 2";
+                    }
+                })
+                return conversation;
+            }
+        }
+
+        async function createMessage(conversation) {
+            const createMessageForm = document.getElementById("createMessageForm");
+            const messageInput = document.getElementById("messageInput");
+            let partner = conversation.partner;
+            if (conversation.partner.id === 1) {
+                partner = conversation.participant;
+            }
+            messageInput.placeholder = `Message @${partner.username}`;
+            messageInput.style.width = "65vw";
+            messageInput.style.height = "3vh";
+            createMessageForm.style.display = "flex";
+            createMessageForm.style.justifyContent = "center";
+            createMessageForm.style.marginTop = "5vh";
+
+
+            createMessageForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(createMessageForm));
+                Object.assign(data, { authorId: 1 });
+                const res = await fetch(`/api/${conversation.id}/message`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const message = await res.json();
+                window.location.reload();
             })
         }
 
         async function main() {
-            loadConversation();
+            const conversation = await loadConversation();
+            if (conversation) {
+                createMessage(conversation);
+            }
         }
         main();
     </script>

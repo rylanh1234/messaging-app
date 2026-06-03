@@ -68,6 +68,9 @@ exports.conversationGet = async (req, res) => {
     const usernameUser = await prisma.user.findUnique({
         where: { username: username }
     })
+    if (!usernameUser) {
+        return res.json(usernameUser);
+    }
     const conversation = await prisma.conversation.findFirst({
         where: {
             OR: [
@@ -88,4 +91,24 @@ exports.conversationGet = async (req, res) => {
         }
     })
     res.json(conversation);
+}
+
+exports.sendMessage = async (req, res) => {
+    const prisma = require("../app");
+    const { conversationId } = req.params;
+    const message = await prisma.conversation.update({
+        where: { id: Number(conversationId) },
+        data: {
+            messages: {
+                create: [{
+                    author: {
+                        connect: { id: req.body.authorId }
+                    },
+                    content: req.body.messageText,
+                    // createdAt: Date()
+                }]
+            }
+        }
+    })
+    res.json(message);
 }

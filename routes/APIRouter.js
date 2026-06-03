@@ -5,5 +5,6 @@ const APIRouter = Router();
 APIRouter.get("/users", APIController.usersGet);
 APIRouter.get("/:username", APIController.conversationGet);
 APIRouter.post("/new", APIController.newConversation);
+APIRouter.post("/:conversationId/message", APIController.sendMessage);
 
 module.exports = APIRouter;
