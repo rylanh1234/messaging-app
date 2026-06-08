@@ -87,7 +87,11 @@ exports.conversationGet = async (req, res) => {
         include: {
             participant: true,
             partner: true,
-            messages: true
+            messages: {
+                include: {
+                    author: true
+                }
+            }
         }
     })
     res.json(conversation);
@@ -105,7 +109,7 @@ exports.sendMessage = async (req, res) => {
                         connect: { id: req.body.authorId }
                     },
                     content: req.body.messageText,
-                    // createdAt: Date()
+                    createdAt: Date()
                 }]
             }
         }

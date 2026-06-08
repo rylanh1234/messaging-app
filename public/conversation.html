@@ -29,7 +29,30 @@
             else {
                 conversation.messages.map((message) => {
                     const messageDiv = document.createElement("div");
-                    messageDiv.textContent = message.content;
+                    const messageDivText = document.createElement("div");
+                    const messageDivInfo = document.createElement("div");
+                    const messageDivName = document.createElement("div");
+                    const messageDivDate = document.createElement("div");
+
+                    messageDivText.textContent = message.content;
+                    messageDivName.textContent = message.author.name;
+                    messageDivDate.textContent = dateFormat(message.createdAt);
+
+                    messageDivInfo.appendChild(messageDivName);
+                    messageDivInfo.appendChild(messageDivDate);
+                    messageDivInfo.style.display = "flex";
+                    messageDivInfo.style.gap = "0.5vw";
+                    messageDivInfo.style.alignItems = "center";
+                    messageDivName.style.fontWeight = "bold";
+                    messageDivDate.style.fontSize = "0.85em";
+                    messageDivText.style.border = "1px solid black";
+                    messageDivText.style.borderRadius = "0.5em";
+                    messageDivText.style.padding = "0.5em";
+                    messageDivText.style.width = "fit-content";
+                    messageDivText.style.backgroundColor = "lightblue";
+
+                    messageDiv.appendChild(messageDivInfo);
+                    messageDiv.appendChild(messageDivText);
                     conversationDiv.appendChild(messageDiv);
                     if (message.authorId === 1) {
                         messageDiv.style.gridColumn = "2 / 3";
@@ -69,6 +92,19 @@
                 const message = await res.json();
                 window.location.reload();
             })
+        }
+
+        // wrap date from db in new Date() to handle null, strings, or Dates
+        // and then changes format to M D, Y at XX:XX X.m.
+        function dateFormat(date) { 
+            const formattedDate = new Date(date).toLocaleString(`en-CA`, {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })
+            return formattedDate;
         }
 
         async function main() {
