@@ -116,3 +116,33 @@ exports.sendMessage = async (req, res) => {
     })
     res.json(message);
 }
+
+exports.getAllConversations = async (req, res) => {
+    const prisma = require("../app");
+    const { userId } = req.params;
+    const conversations = await prisma.conversation.findMany({
+        where: {
+            OR: [
+                {
+                    participantId: Number(userId),
+                },
+                {
+                    partnerId: Number(userId)
+                }
+            ]
+        },
+        include: {
+            participant: true,
+            partner: true,
+            messages: {
+                include: {
+                    author: true
+                },
+                orderBy: { createdAt: {
+                    sort: "asc"
+                }}
+            }
+        }
+    })
+    res.json(conversations);
+}

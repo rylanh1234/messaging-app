@@ -7,15 +7,20 @@
 </head>
 <body>
     <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
-    <div id="conversationDiv" style="display: grid; grid-template-columns: 1fr 1fr;"></div>
-    <form id ="createMessageForm" style="display: none;">
-        <div class="inputContainer">
-            <div class="formGroup">
-                <input id="messageInput" type="text" id="messageText" name="messageText" required>
-            </div>
+    <div id="divContainer">
+        <div id="allConversationsDiv">
+            <ul id="allConversationsList"></ul>
         </div>
-        <button type="submit">Send</button>
-    </form>
+        <div id="conversationDiv" style="display: grid; grid-template-columns: 1fr 1fr;"></div>
+        <form id ="createMessageForm" style="display: none;">
+            <div class="inputContainer">
+                <div class="formGroup">
+                    <input id="messageInput" type="text" id="messageText" name="messageText" required>
+                </div>
+            </div>
+            <button type="submit">Send</button>
+        </form>
+    </div>
 
     <script>
         async function loadConversation() {
@@ -107,11 +112,66 @@
             return formattedDate;
         }
 
+        async function displayConversations() {
+            const res = await fetch(`/api/user/${1}`);
+            const conversations = await res.json();
+            const allConversationsList = document.getElementById("allConversationsList");
+            conversations.map((conversation) => {
+                let partner = conversation.partner;
+                if (conversation.partner.id === 1) {
+                    partner = conversation.participant;
+                }
+
+                const conversationLi = document.createElement("li");
+                const conversationA = document.createElement("a");
+                const conversationADiv = document.createElement("div");
+                const conversationName = document.createElement("div");
+                const conversationLast = document.createElement("div");
+
+                conversationADiv.style.border = "solid 1px black";
+                conversationADiv.style.width = "20vw";
+                conversationADiv.style.padding = "0.5em";
+                conversationName.textContent = partner.name;
+                conversationName.style.fontWeight = "bold";
+                conversationLast.textContent = conversation.messages[0].content;
+                conversationLast.style.color = "gray";
+                conversationA.href = "/@" + partner.username.toLowerCase().replace(/\s/g, "-");
+                conversationA.style.textDecoration = "none";
+                conversationA.style.color = "black";
+                conversationLi.style.listStyleType = "none";
+
+                conversationADiv.appendChild(conversationName);
+                conversationADiv.appendChild(conversationLast);
+                conversationA.appendChild(conversationADiv);
+                conversationLi.appendChild(conversationA);
+                allConversationsList.appendChild(conversationLi);
+            })
+        }
+
+        function formatPage() {
+            const divContainer = document.getElementById("divContainer");
+            const allConversationsDiv = document.getElementById("allConversationsDiv");
+            const conversationDiv = document.getElementById("conversationDiv");
+            const createMessageForm = document.getElementById("createMessageForm");
+            const allConversationsList = document.getElementById("allConversationsList");
+            divContainer.style.display = "grid";
+            divContainer.style.gridTemplateColumns = "1fr 1fr";
+            divContainer.style.padding = "2vh 2vw";
+            allConversationsDiv.style.gridColumn = "1 / 2";
+            allConversationsDiv.style.width = "fit-content";
+            conversationDiv.style.gridColumn = "2 / 3";
+            createMessageForm.style.gridColumn = "2 / 3";
+            allConversationsList.style.margin = "0";
+            allConversationsList.style.padding = "0";
+        }
+
         async function main() {
+            displayConversations();
             const conversation = await loadConversation();
             if (conversation) {
                 createMessage(conversation);
             }
+            formatPage();
         }
         main();
     </script>
