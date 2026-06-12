@@ -146,3 +146,10 @@ exports.getAllConversations = async (req, res) => {
     })
     res.json(conversations);
 }
+
+// placeholder until authorization is setup
+exports.tempUserGet = async (req, res) => {
+    const prisma = require("../app");
+    const user = await prisma.user.findUnique({ where: { id: 1 } });
+    res.json(user);
+}

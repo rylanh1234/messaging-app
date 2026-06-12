@@ -7,31 +7,23 @@
 </head>
 <body>
     <h1>Messaging App</h1>
-    <div id="allConversationsDiv">
-        <ul id="allConversationsList"></ul>
-    </div>
-    <a href="/new" style="text-decoration: none;">
-        <div style="border: 2px solid black; width: 7.5vw; text-align: center;">
-            <p>New Conversation</p>
+    <div id="divContainer">
+        <div id="allConversationsDiv">
+            <ul id="allConversationsList"></ul>
         </div>
-    </a>
+        <a href="/new" id="newConversation" style="text-decoration: none;">
+            <div style="border: 2px solid black; width: 7.5vw; text-align: center;">
+                <p>New Conversation</p>
+            </div>
+        </a>
+        <div id="userProfileDiv">
+            <div id="profilePicture"></div>
+            <div id="profileAbout"></div>
+        </div>
+    </div>
 </body>
 
 <script>
-    async function loadUsers() {
-        const res = await fetch("/api/users");
-        const users = await res.json();
-        users.map((user) => {
-                const usersLi = document.createElement("li");                    
-                const usersA = document.createElement("a");
-                const usersList = document.getElementById("usersList");
-                usersA.textContent = user.name;
-                usersA.href = "/@" + user.username.toLowerCase().replace(/\s/g, "-");
-                usersLi.appendChild(usersA)
-                usersList.appendChild(usersLi);
-        })
-    }
-
     async function displayConversations() {
             const res = await fetch(`/api/user/${1}`);
             const conversations = await res.json();
@@ -68,8 +60,52 @@
             })
         }
         
+        async function displayUserProfile() {
+            // placeholder until authorization is setup
+            const res = await fetch(`/api/temp`);
+            const user = await res.json();
+
+            const userProfileDiv = document.getElementById("userProfileDiv");
+            const profilePicture = document.getElementById("profilePicture");
+            const profileAbout = document.getElementById("profileAbout");
+            const img = document.createElement("img");
+
+            img.src = user.imageUrl;
+            profilePicture.appendChild(img);
+            img.style.height = "15vh";
+            img.style.borderRadius = "50%";
+            img.style.gridArea = "1 / 1 / 2 / 2";
+            profileAbout.textContent = user.about;
+            profileAbout.style.fontSize = "2em";
+            profileAbout.style.gridArea = "2 / 1 / 3 / 2";
+            userProfileDiv.style.display = "grid";
+            userProfileDiv.style.grid = "auto auto / auto auto";
+            userProfileDiv.style.justifyContent = "center";
+        }
+
+        function formatPage() {
+            const divContainer = document.getElementById("divContainer");
+            const allConversationsDiv = document.getElementById("allConversationsDiv");
+            const allConversationsList = document.getElementById("allConversationsList");
+            const newConversation = document.getElementById("newConversation");
+            const userProfileDiv = document.getElementById("userProfileDiv");
+
+            divContainer.style.display = "grid";
+            divContainer.style.gridTemplateColumns = "auto 1fr";
+            divContainer.style.padding = "2vh 2vw";
+            allConversationsDiv.style.gridColumn = "1 / 2";
+            allConversationsDiv.style.width = "fit-content";
+            allConversationsDiv.style.marginBottom = "2vh";
+            allConversationsList.style.margin = "0";
+            allConversationsList.style.padding = "0";
+            newConversation.style.gridColumn = "1 / 2";
+            userProfileDiv.style.gridArea = "1 / 2 / 3 / 3";
+        }
+        
     async function main() {
         displayConversations();
+        displayUserProfile();
+        formatPage();
     }
     main();
 </script>
