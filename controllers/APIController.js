@@ -147,6 +147,16 @@ exports.getAllConversations = async (req, res) => {
     res.json(conversations);
 }
 
+exports.defaultImagesGet = async (req, res) => {
+    const prisma = require("../app");
+    const images = await prisma.defaultImages.findMany();
+    res.json(images);
+}
+
+exports.imagePatch = async (req, res) => {
+    const prisma = require("../app");
+}
+
 // placeholder until authorization is setup
 exports.tempUserGet = async (req, res) => {
     const prisma = require("../app");

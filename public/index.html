@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Messaging App</title>
+    <style>
+        .hidden {
+            display: none;
+        }
+    </style>
 </head>
 <body>
     <h1>Messaging App</h1>
@@ -17,8 +22,12 @@
             </div>
         </a>
         <div id="userProfileDiv">
-            <div id="profilePicture"></div>
-            <div id="profileAbout"></div>
+            <div id="profilePicture">
+                <button id="editPictureBtn" style="height: 2em; width: 2em;">⚙</button>
+            </div>
+            <div id="profileAbout">
+                <button id="editAboutBtn" style="height: 2em; width: 2em;">⚙</button>
+            </div>
         </div>
     </div>
 </body>
@@ -69,18 +78,31 @@
             const profilePicture = document.getElementById("profilePicture");
             const profileAbout = document.getElementById("profileAbout");
             const img = document.createElement("img");
-
+            const about = document.createElement("p");
+            const editPictureBtn = document.getElementById("editPictureBtn");
+            const editAboutBtn = document.getElementById("editAboutBtn");
+            
             img.src = user.imageUrl;
             profilePicture.appendChild(img);
+            profilePicture.style.display = "contents";
             img.style.height = "15vh";
             img.style.borderRadius = "50%";
             img.style.gridArea = "1 / 1 / 2 / 2";
-            profileAbout.textContent = user.about;
-            profileAbout.style.fontSize = "2em";
-            profileAbout.style.gridArea = "2 / 1 / 3 / 2";
+            editPictureBtn.style.gridArea = "1 / 2 / 2 / 3";
+            editPictureBtn.addEventListener("click", editPicture)
+
+            about.textContent = user.about;
+            profileAbout.appendChild(about);
+            profileAbout.style.display = "contents";
+            about.style.fontSize = "2em";
+            about.style.gridArea = "2 / 1 / 3 / 2";
+            editAboutBtn.style.gridArea = "2 / 2 / 3 / 3";
+
             userProfileDiv.style.display = "grid";
             userProfileDiv.style.grid = "auto auto / auto auto";
             userProfileDiv.style.justifyContent = "center";
+            userProfileDiv.style.alignItems = "center";
+            userProfileDiv.style.gap = "0 3vw";
         }
 
         function formatPage() {
@@ -102,9 +124,46 @@
             userProfileDiv.style.gridArea = "1 / 2 / 3 / 3";
         }
         
+        async function loadEditPicture() {
+            const res = await fetch("/api/defaultImages");
+            const images = await res.json();
+
+            const profilePicture = document.getElementById("profilePicture");
+            const editPictureDiv = document.createElement("div");
+            editPictureDiv.id = "editPictureDiv";
+            profilePicture.appendChild(editPictureDiv);
+
+            profilePicture.style.position = "relative";
+            editPictureDiv.style.position = "absolute";
+            editPictureDiv.className = "hidden";
+            editPictureDiv.style.bottom = "100";
+            editPictureDiv.style.left = "65%";
+            editPictureDiv.style.transform = "translateY(-150%)";
+
+            images.map((image) => {
+                const imageCard = document.createElement("button");
+                const img = document.createElement("img");
+                imageCard.appendChild(img);
+                img.src = image.imageUrl;
+                editPictureDiv.appendChild(imageCard);
+
+                imageCard.style.border = "none";
+                imageCard.style.padding = "0";
+                imageCard.style.background = "none";
+                imageCard.style.cursor = "pointer";
+                imageCard.style.width = "5vw";
+            })
+        }
+
+        async function editPicture() {
+            const editPictureDiv = document.getElementById("editPictureDiv");
+            editPictureDiv.classList.toggle("hidden");
+        }
+
     async function main() {
         displayConversations();
         displayUserProfile();
+        loadEditPicture();
         formatPage();
     }
     main();
