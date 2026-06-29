@@ -89,7 +89,10 @@
             img.style.borderRadius = "50%";
             img.style.gridArea = "1 / 1 / 2 / 2";
             editPictureBtn.style.gridArea = "1 / 2 / 2 / 3";
-            editPictureBtn.addEventListener("click", editPicture)
+            editPictureBtn.addEventListener("click", () => {
+                const editPictureDiv = document.getElementById("editPictureDiv");
+                editPictureDiv.classList.toggle("hidden");
+            })
 
             about.textContent = user.about;
             profileAbout.appendChild(about);
@@ -152,10 +155,23 @@
                 imageCard.style.background = "none";
                 imageCard.style.cursor = "pointer";
                 imageCard.style.width = "5vw";
+
+                imageCard.addEventListener("click", () => {
+                    editPicture(image.imageUrl);
+                });
             })
         }
 
-        async function editPicture() {
+        async function editPicture(imageUrl) {
+            const userId = 1;
+            const res = await fetch(`/api/${userId}/edit/image`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ imageUrl })
+                });
+            const image = await res.json();
+            window.location.reload();
+
             const editPictureDiv = document.getElementById("editPictureDiv");
             editPictureDiv.classList.toggle("hidden");
         }

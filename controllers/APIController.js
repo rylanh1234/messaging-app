@@ -1,3 +1,5 @@
+const { body } = require("express-validator");
+
 exports.usersGet = async (req, res) => {
     const prisma = require("../app");
     const users = await prisma.user.findMany({
@@ -155,6 +157,14 @@ exports.defaultImagesGet = async (req, res) => {
 
 exports.imagePatch = async (req, res) => {
     const prisma = require("../app");
+    const { userId } = req.params;
+    const image = await prisma.user.update({
+        where: { id: Number(userId) },
+        data: {
+            imageUrl: req.body.imageUrl
+        }
+    })
+    res.json(image);
 }
 
 // placeholder until authorization is setup
