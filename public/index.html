@@ -100,6 +100,16 @@
             about.style.fontSize = "2em";
             about.style.gridArea = "2 / 1 / 3 / 2";
             editAboutBtn.style.gridArea = "2 / 2 / 3 / 3";
+            editAboutBtn.addEventListener("click", () => {
+                const editAboutDiv = document.getElementById("editAboutDiv");
+                // toggles the edit form by checking if the form exists
+                if (!editAboutDiv.contains(document.getElementById("editAboutForm"))) {
+                    editAbout();
+                }
+                else {
+                    editAboutDiv.removeChild(document.getElementById("editAboutForm"));
+                }
+            })
 
             userProfileDiv.style.display = "grid";
             userProfileDiv.style.grid = "auto auto / auto auto";
@@ -176,10 +186,60 @@
             editPictureDiv.classList.toggle("hidden");
         }
 
+        async function loadEditAbout() {
+            const profileAbout = document.getElementById("profileAbout");
+            const editAboutDiv = document.createElement("div");
+            editAboutDiv.id = "editAboutDiv";
+            profileAbout.appendChild(editAboutDiv);
+
+            profileAbout.style.position = "relative";
+            editAboutDiv.style.position = "absolute";
+            editAboutDiv.style.bottom = "100";
+            editAboutDiv.style.left = "65%";
+            editAboutDiv.style.transform = "translateY(150%)";
+        }
+
+        async function editAbout() {
+            const userId = 1;
+            const resUser = await fetch(`/api/temp`);
+            const user = await resUser.json();
+
+            const editAboutDiv = document.getElementById("editAboutDiv");
+            const editAboutForm = document.createElement("form");
+            editAboutForm.id = "editAboutForm";
+
+            const aboutInput = document.createElement("input");
+            aboutInput.id = "about";
+            aboutInput.name = "about";
+            aboutInput.type = "text";
+            aboutInput.value = user.about;
+
+            const submitBtn = document.createElement("button");
+            submitBtn.type = "submit";
+            submitBtn.textContent = "Save";
+
+            editAboutForm.appendChild(aboutInput);
+            editAboutForm.appendChild(submitBtn);
+            editAboutDiv.appendChild(editAboutForm);
+            editAboutForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(editAboutForm));
+                const res = await fetch(`/api/${userId}/edit/about`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const about = await res.json();
+                editAboutForm.remove();
+                window.location.reload();
+            })
+        }
+
     async function main() {
         displayConversations();
         displayUserProfile();
         loadEditPicture();
+        loadEditAbout();
         formatPage();
     }
     main();

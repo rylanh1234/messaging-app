@@ -167,6 +167,18 @@ exports.imagePatch = async (req, res) => {
     res.json(image);
 }
 
+exports.aboutPatch = async (req, res) => {
+    const prisma = require("../app");
+    const { userId } = req.params;
+    const about = await prisma.user.update({
+        where: { id: Number(userId) },
+        data: {
+            about: req.body.about
+        }
+    })
+    res.json(about);
+}
+
 // placeholder until authorization is setup
 exports.tempUserGet = async (req, res) => {
     const prisma = require("../app");
