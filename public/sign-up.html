@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging App</title>
+</head>
+<body>
+    <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+    <div id="errorsDiv"></div>
+    <form id ="signupForm">
+        <div class="inputContainer">
+            <div class="formGroup">
+                <label for="email">Email: </label>
+                <input type="email" id="email" name="email" required>
+            </div>
+            <div class="formGroup">
+                <label for="password">Password: </label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="formGroup">
+                <label for="userName">Name: </label>
+                <input type="text" id="userName" name="userName" required>
+            </div>
+        </div>
+        <button type="submit">Sign Up</button>
+    </form>
+
+    <script>
+        async function loadSignup() {
+            const signupForm = document.getElementById("signupForm");
+            signupForm.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(signupForm));
+                const res = await fetch(`/api/signup`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+                const user = await res.json();
+                if (Array.isArray(user)) {
+                    const errorsDiv = document.getElementById("errorsDiv");
+                    errorsDiv.replaceChildren();
+                    user.forEach((error) => {
+                        const errorDiv = document.createElement("div");
+                        errorDiv.textContent = error.msg;
+                        errorsDiv.appendChild(errorDiv);
+                    })
+                }
+                else {
+                    window.location.href = "/";
+                }
+            })
+        }
+
+        loadSignup();
+    </script>
+
+</body>
+</html>
