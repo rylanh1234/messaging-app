@@ -6,6 +6,10 @@ pageRouter.get("/sign-up", (req, res) => {
     res.sendFile(path.join(__dirname, "../public/sign-up.html"));
 })
 
+pageRouter.get("/login", (req, res) => {
+    res.sendFile(path.join(__dirname, "../public/login.html"));
+})
+
 pageRouter.get("/", (req, res) => {
     res.sendFile(path.join(__dirname, "../public/index.html"));
 })

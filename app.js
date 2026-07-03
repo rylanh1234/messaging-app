@@ -20,6 +20,55 @@ const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 module.exports = prisma;
 
+// configure JWT Strategy
+const opts = {
+  jwtFromRequest: passportJWT.ExtractJwt.fromAuthHeaderAsBearerToken(),
+  secretOrKey: "secret_key"
+};
+
+passport.use(
+  new passportJWT.Strategy(opts, async (payload, done) => {
+    try {
+      const user = await prisma.user.findUnique({
+        where: { id: payload.userId }
+      });
+      if (user) return done(null, user);
+      return done(null, false);
+    } catch (err) {
+      return done(err, false);
+    }
+  })
+);
+
+// login route
+app.post("/api/login", async (req, res) => {
+  const { username, password } = req.body;
+  const user = await prisma.user.findUnique({ where: { email: username } });
+  const match = await bcrypt.compare(password, user.password);
+  if (!user || !match) {
+    return res.status(401).json({ error: "Invalid credentials" });
+  }
+
+  const token = jwt.sign(
+    { userId: user.id },
+    "secret_key",
+    { expiresIn: "1h" }
+  );
+  res.json({ token });
+})
+
+// protect routes
+app.get(
+  "/api/protected",
+  passport.authenticate("jwt", { session: false }),
+  (req, res) => {
+    res.json({
+      message: "Protected route",
+      user: req.user
+    });
+  }
+);
+
 app.use("/api", APIRouter);
 app.use("/", pageRouter);
 

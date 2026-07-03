@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messaging App</title>
+</head>
+<body>
+    <h1>Messaging App</h1>
+    <div id="loginDiv"></div>
+    <div id="signupDiv"></div>
+</body>
+<script>
+    async function loadLogin() {
+        const loginHeader = document.createElement("h3");
+        loginHeader.textContent = "Please log in";
+
+        const loginForm = document.createElement("form");
+
+        const usernameLabel = document.createElement("label");
+        usernameLabel.htmlFor = "username";
+        usernameLabel.textContent = "Email";
+
+        const usernameInput = document.createElement("input");
+        usernameInput.id = "username";
+        usernameInput.name = "username";
+        usernameInput.placeholder = "email";
+        usernameInput.type = "text";
+
+        const passwordLabel = document.createElement("label");
+        passwordLabel.htmlFor = "password";
+        passwordLabel.textContent = "Password";
+
+        const passwordInput = document.createElement("input");
+        passwordInput.id = "password";
+        passwordInput.name = "password";
+        passwordInput.type = "password";
+
+        const submitBtn = document.createElement("button");
+        submitBtn.type = "submit";
+        submitBtn.textContent = "Log In";
+
+        loginForm.appendChild(loginHeader);
+        loginForm.appendChild(usernameLabel);
+        loginForm.appendChild(usernameInput);
+        loginForm.appendChild(passwordLabel);
+        loginForm.appendChild(passwordInput);
+        loginForm.appendChild(submitBtn);
+        const loginDiv = document.getElementById("loginDiv");
+        loginDiv.appendChild(loginForm);
+
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(loginForm));
+            const res = await fetch("/api/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+            const { token } = await res.json(); // get token
+            localStorage.setItem("token", token); // store token
+            window.location.href = "/";
+        })
+
+        // sign up
+        const signupDiv = document.getElementById("signupDiv");
+        const signupA = document.createElement("a");
+        signupA.textContent = "Sign Up";
+        signupA.href = "/sign-up";
+        signupDiv.appendChild(signupA);
+    }
+
+    async function isVerified() {
+            const token = localStorage.getItem("token"); // access token
+            let user = null;
+            if (token !== "undefined") {
+                const res = await fetch("/api/protected", { // verify token
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                })
+                if (res.status === 401) {
+                    localStorage.setItem("token", "undefined"); // if token expired/is invalid, remove it and redirect login
+                    window.location.reload();
+                }
+                const data = await res.json();
+                user = data.user; // get user
+                window.location.href = "/";
+            }
+        }
+
+    async function main() {
+        loadLogin();
+        isVerified();
+    }
+    main();
+</script>
+</html>
