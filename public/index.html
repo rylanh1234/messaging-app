@@ -11,7 +11,10 @@
     </style>
 </head>
 <body>
-    <h1>Messaging App</h1>
+    <header id="header">
+        <h1>Messaging App</h1>
+        <div id="logoutDiv"></div>
+    </header>
     <div id="divContainer">
         <div id="allConversationsDiv">
             <ul id="allConversationsList"></ul>
@@ -124,6 +127,8 @@
             const allConversationsList = document.getElementById("allConversationsList");
             const newConversation = document.getElementById("newConversation");
             const userProfileDiv = document.getElementById("userProfileDiv");
+            const header = document.getElementById("header");
+            const logoutDiv = document.getElementById("logoutDiv");
 
             divContainer.style.display = "grid";
             divContainer.style.gridTemplateColumns = "auto 1fr";
@@ -135,6 +140,12 @@
             allConversationsList.style.padding = "0";
             newConversation.style.gridColumn = "1 / 2";
             userProfileDiv.style.gridArea = "1 / 2 / 3 / 3";
+
+            header.style.display = "grid";
+            header.style.padding = "0 1vw";
+            header.style.gridTemplateColumns = "auto auto";
+            header.style.alignItems = "center";
+            logoutDiv.style.justifySelf = "end";
         }
         
         async function loadEditPicture() {
@@ -235,11 +246,23 @@
             })
         }
 
+        function loadLogout() {
+            const logoutBtn = document.createElement("button");
+            logoutBtn.textContent = "Log Out";
+            const logoutDiv = document.getElementById("logoutDiv");
+            logoutDiv.appendChild(logoutBtn);
+            logoutBtn.addEventListener("click", () => {
+                localStorage.setItem("token", "undefined");
+                window.location.href = "/";
+            })
+        }
+
     async function main() {
         displayConversations();
         displayUserProfile();
         loadEditPicture();
         loadEditAbout();
+        loadLogout();
         formatPage();
     }
     main();
