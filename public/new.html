@@ -6,7 +6,10 @@
     <title>Messaging App</title>
 </head>
 <body>
-     <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+    <header id="header">
+        <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+        <div id="logoutDiv"></div>
+    </header>     
      <form id ="newConvoForm">
         <div class="inputContainer">
             <div class="formGroup">
@@ -55,8 +58,54 @@
             })
         }
 
+        function loadLogout() {
+            const logoutBtn = document.createElement("button");
+            logoutBtn.textContent = "Log Out";
+            const logoutDiv = document.getElementById("logoutDiv");
+            logoutDiv.appendChild(logoutBtn);
+            logoutBtn.addEventListener("click", () => {
+                localStorage.setItem("token", "undefined");
+                window.location.href = "/login";
+            })
+        }
+
+        async function isVerified() {
+            const token = localStorage.getItem("token"); // access token
+            let user = null;
+            if (token !== "undefined") {
+                const res = await fetch("/api/protected", { // verify token
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                })
+                if (res.status === 401) {
+                    localStorage.setItem("token", "undefined"); // if token expired/is invalid, remove it and redirect login
+                    window.location.href = "/login";
+                }
+                const data = await res.json();
+                user = data.user; // get user
+            }
+            else {
+                window.location.href = "/login";
+            }
+        }
+
+        function formatPage() {
+            const header = document.getElementById("header");
+            const logoutDiv = document.getElementById("logoutDiv");
+
+            header.style.display = "grid";
+            header.style.padding = "0 1vw";
+            header.style.gridTemplateColumns = "auto auto";
+            header.style.alignItems = "center";
+            logoutDiv.style.justifySelf = "end";
+        }
+
         async function main() {
+            isVerified();
             loadNewConvo();
+            loadLogout();
+            formatPage();
         }
         main();
     </script>

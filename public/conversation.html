@@ -6,7 +6,10 @@
     <title>Messaging App</title>
 </head>
 <body>
-    <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+    <header id="header">
+        <h1><a href="/" style="text-decoration: none;">Messaging App</a></h1>
+        <div id="logoutDiv"></div>
+    </header>  
     <div id="divContainer">
         <div id="allConversationsDiv">
             <ul id="allConversationsList"></ul>
@@ -148,12 +151,48 @@
             })
         }
 
+        function loadLogout() {
+            const logoutBtn = document.createElement("button");
+            logoutBtn.textContent = "Log Out";
+            const logoutDiv = document.getElementById("logoutDiv");
+            logoutDiv.appendChild(logoutBtn);
+            logoutBtn.addEventListener("click", () => {
+                localStorage.setItem("token", "undefined");
+                window.location.href = "/login";
+            })
+        }
+
+        async function isVerified() {
+            const token = localStorage.getItem("token"); // access token
+            let user = null;
+            if (token !== "undefined") {
+                const res = await fetch("/api/protected", { // verify token
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                })
+                if (res.status === 401) {
+                    localStorage.setItem("token", "undefined"); // if token expired/is invalid, remove it and redirect login
+                    window.location.href = "/login";
+                }
+                const data = await res.json();
+                user = data.user; // get user
+            }
+            else {
+                window.location.href = "/login";
+            }
+        }
+
+
         function formatPage() {
             const divContainer = document.getElementById("divContainer");
             const allConversationsDiv = document.getElementById("allConversationsDiv");
             const conversationDiv = document.getElementById("conversationDiv");
             const createMessageForm = document.getElementById("createMessageForm");
             const allConversationsList = document.getElementById("allConversationsList");
+            const header = document.getElementById("header");
+            const logoutDiv = document.getElementById("logoutDiv");
+
             divContainer.style.display = "grid";
             divContainer.style.gridTemplateColumns = "1fr 1fr";
             divContainer.style.padding = "2vh 2vw";
@@ -163,15 +202,23 @@
             createMessageForm.style.gridColumn = "2 / 3";
             allConversationsList.style.margin = "0";
             allConversationsList.style.padding = "0";
+
+            header.style.display = "grid";
+            header.style.padding = "0 1vw";
+            header.style.gridTemplateColumns = "auto auto";
+            header.style.alignItems = "center";
+            logoutDiv.style.justifySelf = "end";
         }
 
         async function main() {
+            isVerified();
             displayConversations();
             const conversation = await loadConversation();
             if (conversation) {
                 createMessage(conversation);
             }
             formatPage();
+            loadLogout();
         }
         main();
     </script>

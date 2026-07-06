@@ -253,11 +253,33 @@
             logoutDiv.appendChild(logoutBtn);
             logoutBtn.addEventListener("click", () => {
                 localStorage.setItem("token", "undefined");
-                window.location.href = "/";
+                window.location.href = "/login";
             })
         }
 
+        async function isVerified() {
+            const token = localStorage.getItem("token"); // access token
+            let user = null;
+            if (token !== "undefined") {
+                const res = await fetch("/api/protected", { // verify token
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                })
+                if (res.status === 401) {
+                    localStorage.setItem("token", "undefined"); // if token expired/is invalid, remove it and redirect login
+                    window.location.href = "/login";
+                }
+                const data = await res.json();
+                user = data.user; // get user
+            }
+            else {
+                window.location.href = "/login";
+            }
+        }
+
     async function main() {
+        isVerified();
         displayConversations();
         displayUserProfile();
         loadEditPicture();
