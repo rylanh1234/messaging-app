@@ -205,12 +205,17 @@ exports.signup = [
         const { userName, email, password } = matchedData(req);
         const prisma = require("../app");
         const hashedPassword = await bcrypt.hash(password, 10);
+
+        const defaultImages = await prisma.defaultImages.findMany();
+        const defaultImage = defaultImages[Math.floor(Math.random()*defaultImages.length)];
         const user = await prisma.user.create({
             data: {
                 name: userName,
                 email: email,
                 password: hashedPassword,
-                username: userName.toLowerCase().replace(/\s/g, "-")
+                username: userName.toLowerCase().replace(/\s/g, "-"),
+                imageUrl: defaultImage.imageUrl,
+                about: "Hi, I am " + userName + "."
             }
         })
         res.json(user);

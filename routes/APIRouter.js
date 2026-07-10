@@ -2,7 +2,6 @@ const { Router } = require("express");
 const APIController = require("../controllers/APIController");
 const APIRouter = Router();
 
-APIRouter.get("/temp", APIController.tempUserGet);
 APIRouter.get("/defaultImages", APIController.defaultImagesGet);
 APIRouter.get("/users", APIController.usersGet);
 APIRouter.get("/user/:userId", APIController.getAllConversations);

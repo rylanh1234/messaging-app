@@ -36,13 +36,13 @@
 </body>
 
 <script>
-    async function displayConversations() {
-            const res = await fetch(`/api/user/${1}`);
+    async function displayConversations(user) {
+            const res = await fetch(`/api/user/${user.id}`);
             const conversations = await res.json();
             const allConversationsList = document.getElementById("allConversationsList");
             conversations.map((conversation) => {
                 let partner = conversation.partner;
-                if (conversation.partner.id === 1) {
+                if (conversation.partner.id === user.id) {
                     partner = conversation.participant;
                 }
 
@@ -72,11 +72,7 @@
             })
         }
         
-        async function displayUserProfile() {
-            // placeholder until authorization is setup
-            const res = await fetch(`/api/temp`);
-            const user = await res.json();
-
+        async function displayUserProfile(user) {
             const userProfileDiv = document.getElementById("userProfileDiv");
             const profilePicture = document.getElementById("profilePicture");
             const profileAbout = document.getElementById("profileAbout");
@@ -107,7 +103,7 @@
                 const editAboutDiv = document.getElementById("editAboutDiv");
                 // toggles the edit form by checking if the form exists
                 if (!editAboutDiv.contains(document.getElementById("editAboutForm"))) {
-                    editAbout();
+                    editAbout(user.id);
                 }
                 else {
                     editAboutDiv.removeChild(document.getElementById("editAboutForm"));
@@ -148,7 +144,7 @@
             logoutDiv.style.justifySelf = "end";
         }
         
-        async function loadEditPicture() {
+        async function loadEditPicture(user) {
             const res = await fetch("/api/defaultImages");
             const images = await res.json();
 
@@ -178,13 +174,12 @@
                 imageCard.style.width = "5vw";
 
                 imageCard.addEventListener("click", () => {
-                    editPicture(image.imageUrl);
+                    editPicture(user.id, image.imageUrl);
                 });
             })
         }
 
-        async function editPicture(imageUrl) {
-            const userId = 1;
+        async function editPicture(userId, imageUrl) {
             const res = await fetch(`/api/${userId}/edit/image`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
@@ -210,11 +205,7 @@
             editAboutDiv.style.transform = "translateY(150%)";
         }
 
-        async function editAbout() {
-            const userId = 1;
-            const resUser = await fetch(`/api/temp`);
-            const user = await resUser.json();
-
+        async function editAbout(user) {
             const editAboutDiv = document.getElementById("editAboutDiv");
             const editAboutForm = document.createElement("form");
             editAboutForm.id = "editAboutForm";
@@ -235,7 +226,7 @@
             editAboutForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const data = Object.fromEntries(new FormData(editAboutForm));
-                const res = await fetch(`/api/${userId}/edit/about`, {
+                const res = await fetch(`/api/${user.id}/edit/about`, {
                     method: "PATCH",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(data)
@@ -276,16 +267,19 @@
             else {
                 window.location.href = "/login";
             }
+            return user;
         }
 
     async function main() {
-        isVerified();
-        displayConversations();
-        displayUserProfile();
-        loadEditPicture();
-        loadEditAbout();
-        loadLogout();
-        formatPage();
+        const user = await isVerified();
+        if (user) {
+            displayConversations(user);
+            displayUserProfile(user);
+            loadEditPicture(user);
+            loadEditAbout();
+            loadLogout();
+            formatPage();
+        }
     }
     main();
 </script>
