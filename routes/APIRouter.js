@@ -5,7 +5,7 @@ const APIRouter = Router();
 APIRouter.get("/defaultImages", APIController.defaultImagesGet);
 APIRouter.get("/users", APIController.usersGet);
 APIRouter.get("/user/:userId", APIController.getAllConversations);
-APIRouter.get("/:username", APIController.conversationGet);
+APIRouter.get("/user/:userId/:username", APIController.conversationGet);
 APIRouter.post("/new", APIController.newConversation);
 APIRouter.post("/signup", APIController.signup)
 APIRouter.post("/:conversationId/message", APIController.sendMessage);

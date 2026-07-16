@@ -21,12 +21,12 @@ exports.newConversation = async (req, res) => {
         where: {
             OR: [
                 {
-                    participantId: 1,
+                    participantId: req.body.authorId,
                     partnerId: username.id
                 },
                 {
                     participantId: username.id,
-                    partnerId: 1
+                    partnerId: req.body.authorId
                 }
             ]
         },
@@ -39,7 +39,7 @@ exports.newConversation = async (req, res) => {
         const conversation = await prisma.conversation.create({
             data: {
                 participant: {
-                    connect: { id: 1 }
+                    connect: { id: req.body.authorId }
                 },
                 partner: {
                     connect: { id: username.id }
@@ -47,9 +47,10 @@ exports.newConversation = async (req, res) => {
                 messages: {
                     create: [{
                         author: {
-                            connect: { id: 1 }
+                            connect: { id: req.body.authorId }
                         },
-                        content: req.body.convoContent
+                        content: req.body.convoContent,
+                        createdAt: Date()
                     }]
                 }
             },
@@ -64,7 +65,7 @@ exports.newConversation = async (req, res) => {
 
 exports.conversationGet = async (req, res) => {
     const prisma = require("../app");
-    const { username } = req.params;
+    const { userId, username } = req.params;
     const usernameUser = await prisma.user.findUnique({
         where: { username: username }
     })
@@ -75,12 +76,12 @@ exports.conversationGet = async (req, res) => {
         where: {
             OR: [
                 {
-                    participantId: 1,
+                    participantId: Number(userId),
                     partnerId: usernameUser.id
                 },
                 {
                     participantId: usernameUser.id,
-                    partnerId: 1
+                    partnerId: Number(userId)
                 }
             ]
         },
@@ -221,10 +222,3 @@ exports.signup = [
         res.json(user);
     }
 ];
-
-// placeholder until authorization is setup
-exports.tempUserGet = async (req, res) => {
-    const prisma = require("../app");
-    const user = await prisma.user.findUnique({ where: { id: 1 } });
-    res.json(user);
-}

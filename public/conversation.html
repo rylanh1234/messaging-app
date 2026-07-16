@@ -26,9 +26,9 @@
     </div>
 
     <script>
-        async function loadConversation() {
+        async function loadConversation(user) {
             const username = window.location.pathname.split("/@")[1];
-            const res = await fetch(`/api/${username}`);
+            const res = await fetch(`/api/user/${user.id}/${username}`)
             const conversation = await res.json();
             const conversationDiv = document.getElementById("conversationDiv");
             if (!conversation) {
@@ -62,7 +62,7 @@
                     messageDiv.appendChild(messageDivInfo);
                     messageDiv.appendChild(messageDivText);
                     conversationDiv.appendChild(messageDiv);
-                    if (message.authorId === 1) {
+                    if (message.authorId === user.id) {
                         messageDiv.style.gridColumn = "2 / 3";
                     }
                     else {
@@ -73,11 +73,11 @@
             }
         }
 
-        async function createMessage(conversation) {
+        async function createMessage(user, conversation) {
             const createMessageForm = document.getElementById("createMessageForm");
             const messageInput = document.getElementById("messageInput");
             let partner = conversation.partner;
-            if (conversation.partner.id === 1) {
+            if (conversation.partner.id === user.id) {
                 partner = conversation.participant;
             }
             messageInput.placeholder = `Message @${partner.username}`;
@@ -91,7 +91,7 @@
             createMessageForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const data = Object.fromEntries(new FormData(createMessageForm));
-                Object.assign(data, { authorId: 1 });
+                Object.assign(data, { authorId: user.id });
                 const res = await fetch(`/api/${conversation.id}/message`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -115,13 +115,13 @@
             return formattedDate;
         }
 
-        async function displayConversations() {
-            const res = await fetch(`/api/user/${1}`);
+        async function displayConversations(user) {
+            const res = await fetch(`/api/user/${user.id}`);
             const conversations = await res.json();
             const allConversationsList = document.getElementById("allConversationsList");
             conversations.map((conversation) => {
                 let partner = conversation.partner;
-                if (conversation.partner.id === 1) {
+                if (conversation.partner.id === user.id) {
                     partner = conversation.participant;
                 }
 
@@ -181,6 +181,7 @@
             else {
                 window.location.href = "/login";
             }
+            return user;
         }
 
 
@@ -211,14 +212,16 @@
         }
 
         async function main() {
-            isVerified();
-            displayConversations();
-            const conversation = await loadConversation();
-            if (conversation) {
-                createMessage(conversation);
+            const user = await isVerified();
+            if (user) {
+                displayConversations(user);
+                const conversation = await loadConversation(user);
+                if (conversation) {
+                    createMessage(user, conversation);
+                }
+                formatPage();
+                loadLogout();
             }
-            formatPage();
-            loadLogout();
         }
         main();
     </script>

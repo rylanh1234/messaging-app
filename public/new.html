@@ -26,12 +26,12 @@
     </form>
 
     <script>
-        async function loadNewConvo() {
+        async function loadNewConvo(user) {
             const newConvoForm = document.getElementById("newConvoForm");
             newConvoForm.addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const data = Object.fromEntries(new FormData(newConvoForm));
-                Object.assign(data, { authorId: 1 });
+                Object.assign(data, { authorId: user.id });
                 const res = await fetch("/api/new", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -48,7 +48,7 @@
                     window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
                 }
                 else if (existed) {
-                    if (conversation.participant.id === 1) {
+                    if (conversation.participant.id === user.id) {
                         window.location.href = "/@" + conversation.partner.username.toLowerCase().replace(/\s/g, "-");
                     }
                     else {
@@ -88,6 +88,7 @@
             else {
                 window.location.href = "/login";
             }
+            return user;
         }
 
         function formatPage() {
@@ -102,10 +103,12 @@
         }
 
         async function main() {
-            isVerified();
-            loadNewConvo();
-            loadLogout();
-            formatPage();
+            const user = await isVerified();
+            if (user) {
+                loadNewConvo(user);
+                loadLogout();
+                formatPage();
+            }
         }
         main();
     </script>
